@@ -1,0 +1,417 @@
+import React, { useState, useEffect } from 'react';
+import { Globe, Zap, Moon, Sun, Sparkles, ShoppingBag, BookOpen, Wrench, Smile, Eye } from 'lucide-react';
+
+// Translation Dictionary
+const translations = {
+  en: {
+    siteName: "HUMANOS",
+    tagline: "Website that adapts to you",
+    intentQuestion: "What are you here for?",
+    learn: "Learn",
+    buy: "Buy",
+    getHelp: "Get Help",
+    relax: "Relax",
+    explore: "Explore",
+    learnDesc: "Educational content, tutorials, and guides",
+    buyDesc: "Shop products and services",
+    getHelpDesc: "Support, FAQs, and assistance",
+    relaxDesc: "Entertainment and calm content",
+    exploreDesc: "Discover new features and content",
+    backToHome: "Back to Home",
+    modeLabel: "Mode",
+    beginner: "Beginner",
+    expert: "Expert",
+    speedMode: "Speed",
+    normal: "Normal",
+    fast: "Fast",
+    theme: "Theme",
+    light: "Light",
+    dark: "Dark",
+    helpMessage: "Need help? We noticed you're clicking around. Let us guide you.",
+    dismiss: "Dismiss",
+    learnTitle: "Learning Hub",
+    learnContent: "Explore comprehensive tutorials, courses, and educational materials designed for your skill level.",
+    buyTitle: "Marketplace",
+    buyContent: "Browse curated products and services with personalized recommendations.",
+    helpTitle: "Support Center",
+    helpContent: "Get instant help, access FAQs, or connect with our support team.",
+    relaxTitle: "Relaxation Zone",
+    relaxContent: "Unwind with calming content, meditation guides, and entertainment.",
+    exploreTitle: "Discovery Center",
+    exploreContent: "Find new features, trending content, and personalized suggestions.",
+    quickActions: "Quick Actions",
+    startLearning: "Start Learning",
+    viewProducts: "View Products",
+    contactSupport: "Contact Support",
+    startRelaxing: "Start Relaxing",
+    browseContent: "Browse Content"
+  },
+  hi: {
+    siteName: "ह्यूमनोस",
+    tagline: "वेबसाइट जो आपके अनुसार ढलती है",
+    intentQuestion: "आप यहाँ किस लिए आए हैं?",
+    learn: "सीखें",
+    buy: "खरीदें",
+    getHelp: "मदद पाएं",
+    relax: "आराम करें",
+    explore: "खोजें",
+    learnDesc: "शैक्षिक सामग्री, ट्यूटोरियल और गाइड",
+    buyDesc: "उत्पाद और सेवाएं खरीदें",
+    getHelpDesc: "सहायता, प्रश्न और सहायता",
+    relaxDesc: "मनोरंजन और शांत सामग्री",
+    exploreDesc: "नई सुविधाएं और सामग्री खोजें",
+    backToHome: "होम पर वापस जाएं",
+    modeLabel: "मोड",
+    beginner: "शुरुआती",
+    expert: "विशेषज्ञ",
+    speedMode: "गति",
+    normal: "सामान्य",
+    fast: "तेज़",
+    theme: "थीम",
+    light: "हल्का",
+    dark: "गहरा",
+    helpMessage: "मदद चाहिए? हमने देखा कि आप इधर-उधर क्लिक कर रहे हैं। हम आपकी मदद करेंगे।",
+    dismiss: "बंद करें",
+    learnTitle: "शिक्षा केंद्र",
+    learnContent: "आपके कौशल स्तर के लिए व्यापक ट्यूटोरियल, पाठ्यक्रम और शैक्षिक सामग्री देखें।",
+    buyTitle: "बाज़ार",
+    buyContent: "व्यक्तिगत सिफारिशों के साथ चुनिंदा उत्पाद और सेवाएं ब्राउज़ करें।",
+    helpTitle: "सहायता केंद्र",
+    helpContent: "तत्काल सहायता प्राप्त करें, FAQ एक्सेस करें या हमारी सहायता टीम से संपर्क करें।",
+    relaxTitle: "विश्राम क्षेत्र",
+    relaxContent: "शांत सामग्री, ध्यान गाइड और मनोरंजन के साथ आराम करें।",
+    exploreTitle: "खोज केंद्र",
+    exploreContent: "नई सुविधाएं, ट्रेंडिंग सामग्री और व्यक्तिगत सुझाव खोजें।",
+    quickActions: "त्वरित क्रियाएं",
+    startLearning: "सीखना शुरू करें",
+    viewProducts: "उत्पाद देखें",
+    contactSupport: "सहायता से संपर्क करें",
+    startRelaxing: "आराम शुरू करें",
+    browseContent: "सामग्री ब्राउज़ करें"
+  },
+  mr: {
+    siteName: "ह्युमनोस",
+    tagline: "तुमच्यासाठी जुळणारी वेबसाइट",
+    intentQuestion: "तुम्ही इथे कशासाठी आला आहात?",
+    learn: "शिका",
+    buy: "खरेदी करा",
+    getHelp: "मदत घ्या",
+    relax: "आराम करा",
+    explore: "शोधा",
+    learnDesc: "शैक्षणिक सामग्री, ट्यूटोरियल आणि मार्गदर्शक",
+    buyDesc: "उत्पादने आणि सेवा खरेदी करा",
+    getHelpDesc: "सहाय्य, प्रश्न आणि मदत",
+    relaxDesc: "मनोरंजन आणि शांत सामग्री",
+    exploreDesc: "नवीन वैशिष्ट्ये आणि सामग्री शोधा",
+    backToHome: "मुख्यपृष्ठावर परत या",
+    modeLabel: "मोड",
+    beginner: "नवशिक्या",
+    expert: "तज्ञ",
+    speedMode: "गती",
+    normal: "सामान्य",
+    fast: "जलद",
+    theme: "थीम",
+    light: "हलकी",
+    dark: "गडद",
+    helpMessage: "मदत हवी आहे? आम्ही पाहिलं की तुम्ही इकडे तिकडे क्लिक करत आहात. आम्ही तुम्हाला मार्गदर्शन करू.",
+    dismiss: "बंद करा",
+    learnTitle: "शिक्षण केंद्र",
+    learnContent: "तुमच्या कौशल्य पातळीसाठी सर्वसमावेशक ट्यूटोरियल, अभ्यासक्रम आणि शैक्षणिक साहित्य पहा.",
+    buyTitle: "बाजारपेठ",
+    buyContent: "वैयक्तिक शिफारशींसह निवडक उत्पादने आणि सेवा ब्राउझ करा.",
+    helpTitle: "सहाय्य केंद्र",
+    helpContent: "तात्काळ मदत मिळवा, FAQ ला प्रवेश करा किंवा आमच्या सहाय्य टीमशी संपर्क साधा.",
+    relaxTitle: "विश्रांती क्षेत्र",
+    relaxContent: "शांत सामग्री, ध्यान मार्गदर्शक आणि मनोरंजनासह आराम करा.",
+    exploreTitle: "शोध केंद्र",
+    exploreContent: "नवीन वैशिष्ट्ये, ट्रेंडिंग सामग्री आणि वैयक्तिक सूचना शोधा.",
+    quickActions: "जलद क्रिया",
+    startLearning: "शिकणे सुरू करा",
+    viewProducts: "उत्पादने पहा",
+    contactSupport: "सहाय्याशी संपर्क साधा",
+    startRelaxing: "आराम सुरू करा",
+    browseContent: "सामग्री ब्राउझ करा"
+  }
+};
+
+const HumanosWebsite = () => {
+  // State Management
+  const [language, setLanguage] = useState('en');
+  const [intent, setIntent] = useState(null);
+  const [uiMode, setUiMode] = useState('beginner');
+  const [speedMode, setSpeedMode] = useState('normal');
+  const [theme, setTheme] = useState('light');
+  const [showHelp, setShowHelp] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
+  const [lastClickTime, setLastClickTime] = useState(0);
+
+  // Auto-detect language on first visit
+  useEffect(() => {
+    const savedLang = localStorage.getItem('humanos_language');
+    const savedIntent = localStorage.getItem('humanos_intent');
+    const savedMode = localStorage.getItem('humanos_uiMode');
+    const savedSpeed = localStorage.getItem('humanos_speedMode');
+    const savedTheme = localStorage.getItem('humanos_theme');
+
+    if (savedLang) {
+      setLanguage(savedLang);
+    } else {
+      const browserLang = navigator.language.toLowerCase();
+      if (browserLang.includes('hi')) setLanguage('hi');
+      else if (browserLang.includes('mr')) setLanguage('mr');
+    }
+
+    if (savedIntent) setIntent(savedIntent);
+    if (savedMode) setUiMode(savedMode);
+    if (savedSpeed) setSpeedMode(savedSpeed);
+    if (savedTheme) setTheme(savedTheme);
+
+    // Auto dark mode at night
+    const hour = new Date().getHours();
+    if (!savedTheme && (hour >= 20 || hour < 6)) {
+      setTheme('dark');
+    }
+  }, []);
+
+  // Save preferences
+  useEffect(() => {
+    localStorage.setItem('humanos_language', language);
+  }, [language]);
+
+  useEffect(() => {
+    if (intent) localStorage.setItem('humanos_intent', intent);
+  }, [intent]);
+
+  useEffect(() => {
+    localStorage.setItem('humanos_uiMode', uiMode);
+  }, [uiMode]);
+
+  useEffect(() => {
+    localStorage.setItem('humanos_speedMode', speedMode);
+  }, [speedMode]);
+
+  useEffect(() => {
+    localStorage.setItem('humanos_theme', theme);
+  }, [theme]);
+
+  // Emotion-aware: detect frustrated clicking
+  const handleClick = () => {
+    const now = Date.now();
+    if (now - lastClickTime < 1000) {
+      setClickCount(prev => prev + 1);
+      if (clickCount > 3) {
+        setShowHelp(true);
+      }
+    } else {
+      setClickCount(0);
+    }
+    setLastClickTime(now);
+  };
+
+  const t = translations[language];
+
+  const intents = [
+    { id: 'learn', icon: BookOpen, label: t.learn, desc: t.learnDesc, color: 'blue' },
+    { id: 'buy', icon: ShoppingBag, label: t.buy, desc: t.buyDesc, color: 'green' },
+    { id: 'help', icon: Wrench, label: t.getHelp, desc: t.getHelpDesc, color: 'orange' },
+    { id: 'relax', icon: Smile, label: t.relax, desc: t.relaxDesc, color: 'purple' },
+    { id: 'explore', icon: Eye, label: t.explore, desc: t.exploreDesc, color: 'pink' }
+  ];
+
+  const bgColor = theme === 'dark' ? 'bg-gray-900' : 'bg-gradient-to-br from-blue-50 to-purple-50';
+  const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
+  const cardBg = theme === 'dark' ? 'bg-gray-800' : 'bg-white';
+  const borderColor = theme === 'dark' ? 'border-gray-700' : 'border-gray-200';
+
+  const animationClass = speedMode === 'fast' ? '' : 'transition-all duration-300';
+
+  const IntentContent = () => {
+    const contentMap = {
+      learn: { title: t.learnTitle, content: t.learnContent, action: t.startLearning },
+      buy: { title: t.buyTitle, content: t.buyContent, action: t.viewProducts },
+      help: { title: t.helpTitle, content: t.helpContent, action: t.contactSupport },
+      relax: { title: t.relaxTitle, content: t.relaxContent, action: t.startRelaxing },
+      explore: { title: t.exploreTitle, content: t.exploreContent, action: t.browseContent }
+    };
+
+    const content = contentMap[intent];
+    const Icon = intents.find(i => i.id === intent)?.icon;
+
+    return (
+      <div className={`${animationClass} p-8`}>
+        <button
+          onClick={() => setIntent(null)}
+          className={`mb-6 px-4 py-2 ${cardBg} rounded-lg ${textColor} hover:opacity-80 ${animationClass}`}
+          aria-label={t.backToHome}
+        >
+          ← {t.backToHome}
+        </button>
+        
+        <div className={`${cardBg} rounded-2xl shadow-xl p-8 max-w-4xl mx-auto`}>
+          <div className="flex items-center gap-4 mb-6">
+            {Icon && <Icon size={48} className="text-blue-500" />}
+            <h1 className={`text-4xl font-bold ${textColor}`}>{content.title}</h1>
+          </div>
+          
+          <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} mb-8`}>
+            {content.content}
+          </p>
+
+          {uiMode === 'beginner' && (
+            <div className={`${theme === 'dark' ? 'bg-blue-900' : 'bg-blue-50'} p-4 rounded-lg mb-6`}>
+              <p className={`text-sm ${theme === 'dark' ? 'text-blue-200' : 'text-blue-800'}`}>
+                💡 {language === 'en' ? 'Tip: Explore the options below to get started' :
+                     language === 'hi' ? 'सुझाव: शुरू करने के लिए नीचे दिए गए विकल्पों का अन्वेषण करें' :
+                     'टीप: सुरू करण्यासाठी खालील पर्याय एक्सप्लोर करा'}
+              </p>
+            </div>
+          )}
+
+          <div className={`grid ${uiMode === 'beginner' ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
+            <button
+              className={`px-6 py-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg font-semibold hover:shadow-lg ${animationClass}`}
+              onClick={handleClick}
+            >
+              {content.action}
+            </button>
+            <button
+              className={`px-6 py-4 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'} ${textColor} rounded-lg font-semibold hover:shadow-lg ${animationClass}`}
+              onClick={handleClick}
+            >
+              {t.quickActions}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`min-h-screen ${bgColor} ${textColor} ${animationClass}`} onClick={handleClick}>
+      {/* Header */}
+      <header className={`${cardBg} shadow-sm border-b ${borderColor} sticky top-0 z-50`}>
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <Sparkles className="text-purple-500" size={28} />
+            <h1 className={`text-2xl font-bold ${textColor}`}>{t.siteName}</h1>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Language Switcher */}
+            <div className="flex items-center gap-2">
+              <Globe size={20} />
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className={`px-3 py-1 rounded-lg ${cardBg} ${textColor} border ${borderColor} cursor-pointer`}
+                aria-label="Select Language"
+              >
+                <option value="en">🇬🇧 English</option>
+                <option value="hi">🇮🇳 हिंदी</option>
+                <option value="mr">🇮🇳 मराठी</option>
+              </select>
+            </div>
+
+            {/* Theme Toggle */}
+            <button
+              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              className={`p-2 rounded-lg hover:bg-opacity-80 ${animationClass}`}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            >
+              {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Settings Bar (Expert Mode Only) */}
+      {uiMode === 'expert' && (
+        <div className={`${cardBg} border-b ${borderColor} px-4 py-2`}>
+          <div className="max-w-7xl mx-auto flex gap-6 text-sm">
+            <label className="flex items-center gap-2">
+              <span>{t.modeLabel}:</span>
+              <select value={uiMode} onChange={(e) => setUiMode(e.target.value)} className={`${cardBg} ${textColor} border ${borderColor} rounded px-2 py-1`}>
+                <option value="beginner">{t.beginner}</option>
+                <option value="expert">{t.expert}</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              <Zap size={16} />
+              <select value={speedMode} onChange={(e) => setSpeedMode(e.target.value)} className={`${cardBg} ${textColor} border ${borderColor} rounded px-2 py-1`}>
+                <option value="normal">{t.normal}</option>
+                <option value="fast">{t.fast}</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* Help Message */}
+      {showHelp && (
+        <div className="fixed top-20 right-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-900 p-4 rounded-lg shadow-lg max-w-md z-50" role="alert">
+          <div className="flex justify-between items-start">
+            <p className="font-medium">{t.helpMessage}</p>
+            <button onClick={() => setShowHelp(false)} className="ml-4 font-bold" aria-label={t.dismiss}>×</button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-12">
+        {!intent ? (
+          <div className={`text-center ${animationClass}`}>
+            <h2 className={`text-5xl font-bold mb-4 ${textColor}`}>{t.siteName}</h2>
+            <p className={`text-xl mb-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{t.tagline}</p>
+            
+            <h3 className={`text-3xl font-semibold mb-8 ${textColor}`}>{t.intentQuestion}</h3>
+            
+            <div className={`grid ${uiMode === 'beginner' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 lg:grid-cols-5'} gap-6`}>
+              {intents.map(({ id, icon: Icon, label, desc, color }) => (
+                <button
+                  key={id}
+                  onClick={() => setIntent(id)}
+                  className={`${cardBg} p-8 rounded-2xl shadow-lg hover:shadow-2xl ${animationClass} hover:scale-105 text-center group border-2 ${borderColor} hover:border-${color}-400`}
+                  aria-label={`Select ${label}`}
+                >
+                  <Icon size={uiMode === 'beginner' ? 56 : 48} className={`mx-auto mb-4 text-${color}-500 group-hover:scale-110 ${animationClass}`} />
+                  <h4 className={`text-2xl font-bold mb-2 ${textColor}`}>{label}</h4>
+                  {uiMode === 'beginner' && (
+                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{desc}</p>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {uiMode === 'beginner' && (
+              <div className="mt-12 text-center">
+                <button
+                  onClick={() => setUiMode('expert')}
+                  className={`text-sm ${theme === 'dark' ? 'text-gray-400 hover:text-gray-300' : 'text-gray-600 hover:text-gray-800'} underline`}
+                >
+                  {language === 'en' ? 'Switch to Expert Mode' :
+                   language === 'hi' ? 'विशेषज्ञ मोड में स्विच करें' :
+                   'तज्ञ मोडवर स्विच करा'}
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <IntentContent />
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className={`${cardBg} border-t ${borderColor} mt-20 py-8`}>
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            {language === 'en' ? '© 2026 HUMANOS. A website that understands you.' :
+             language === 'hi' ? '© 2026 ह्यूमनोस। एक वेबसाइट जो आपको समझती है।' :
+             '© 2026 ह्युमनोस। तुम्हाला समजणारी वेबसाइट.'}
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default HumanosWebsite;
